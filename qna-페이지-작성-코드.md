@@ -1638,3 +1638,13 @@ qna 리스트
 인증된 태그를 가지고 있는 멘토만 답변 작성 가능
 
 </details>
+
+
+# **gif**  ![ThumbsUpالإبهامGIF](https://github.com/truelovekis/winwin/assets/126245385/b5807f41-3725-443d-93ac-394cdc58fecd)
+
+<details>
+<summary>qna 전체 흐름도</summary>
+
+<img src="https://github.com/truelovekis/NewLightProject/assets/126245385/b4ea223e-71d3-4e0d-b227-e420cc54619a" width="600px"/>
+
+</details>
