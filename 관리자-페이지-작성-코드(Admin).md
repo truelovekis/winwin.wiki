@@ -1011,3 +1011,1074 @@ public class AdminService {
 
 ```
 </details>
+
+## js
+
+<details>
+<summary>adminBoard.js</summary>
+
+```java
+$(document).ready(function () {
+    $("input.check").change(function () {
+        var checkboxes = $("input.check:checked");
+        var checkboxIndexes = checkboxes
+            .map(function () {
+                return $(this).closest("tr").index();
+            })
+            .get();
+
+        checkboxes.each(function () {
+            var checkbox = $(this);
+            var checkboxIndex = checkbox.closest("tr").index();
+            var isChecked = checkbox.is(":checked");
+
+            if (isChecked) {
+                $(".user-table tbody tr:eq(" + checkboxIndex + ") .public-secret-select").change(function () {
+                    var selectElement = $(this);
+                    var selectValue = selectElement.val();
+                    handlePublicSecret(checkboxIndexes, selectValue);
+                });
+            }
+        });
+    });
+});
+
+function handlePublicSecret(checkboxIndexes, selectValue) {
+    checkboxIndexes.forEach(function (index) {
+        var publicSecretButton = $(".user-table tbody tr:eq(" + index + ") .public-secret-button");
+
+        if (selectValue === "1") {
+            publicSecretButton.text("공개").css({
+                "background-color": "#eaf4ff",
+                color: "#007aff",
+            });
+        } else if (selectValue === "0") {
+            publicSecretButton.text("비공개").css({
+                "background-color": "rgb(255, 237, 237)",
+                color: "red",
+            });
+        }
+    });
+}
+```
+
+</details>
+
+<details>
+<summary>adminJobBoard.js</summary>
+
+```java
+import * as admin from './module/adminModule.js';
+
+// mainCategory 불러오기
+// 1차 카테고리
+let $category1 = $(".search-text2");
+// 2차 카테고리
+// let $jobBox = $(".second-job-box");
+// // 3차 카테고리
+// let $depBox = $(".third-job-box");
+
+$(".maincode").on("change", function () {
+    let $jobList = $(".job-list");
+    let $depList = $('.dep-list');
+    let value = $(this).val();
+
+    $jobList.hide();
+    $depList.hide();
+
+    console.log(value);
+
+    if(value == "1"){
+        $jobList.show();
+        $jobList.css('opacity', '1');
+        admin.careerJobList(makeJobList);
+    }else if(value == '2'){
+        $depList.show();
+        $depList.css('opacity', '1');
+        admin.careerDepList(makeDepList);
+    }
+    // if($(this).val() == "2"){
+    //     $.ajax({
+    //         url: "/status/CateDep",
+    //         type: "get",
+    //         data: {mainCode: ss},
+    //         dataType : 'json',
+    //         success: function (result) {
+    //             makeMiddleCate(result);
+    //         },
+    //     });
+    // }
+    // $('.job-list').html(text);
+});
+
+$('.list1').on('click', '.code-btn', function (){
+    console.log($(this).data('code'));
+    $('#main-code').val($(this).data('code'));
+});
+
+// 2, 3차 카테고리 선택 시 항목 띄어주는 함수
+
+function makeDepList(result){
+    let text = '';
+
+    result.forEach(obj => {
+        text += `
+            <li class="dep-big-cateogry">
+                <input type="checkbox" name="dep-checked01" class="dep-chk" id="dep-checked01"
+                       style="font-family: NanumSquareAcr;">
+                <label for="dep-checked01" style="cursor: pointer;" >
+                    <span class="dep-name">
+                      <span data-code="${obj.mainCode}" class="code-btn">${obj.mainName}</span>
+                    </span> 
+                </label>
+            </li>
+        `;
+    })
+    $('.dep-category').html(text);
+    clickOption2();
+}
+
+function makeJobList(result){
+    let text2 = '';
+
+    result.forEach(r => {
+        text2 += `
+            <li class="job-big-cateogry">
+            <input type="checkbox" name="job-checked01" class="job-chk" id="job-checked01" style="font-family: NanumSquareAcr;">
+                <label for="job-checked01" style="cursor: pointer;" >
+                    <span class="job-name">
+                      <span data-code="${r.mainCode}" class="code-btn">${r.mainName}</span>
+                    </span>
+                </label>
+            </li>
+        `;
+    });
+    $('.job-category').html(text2);
+    clickOption();
+
+    return text2;
+}
+
+// 직무 or 학과 checkbox클릭시 발생되는 이벤트
+
+// $("#job-dep").on("change", function () {
+//     console.log($(this).val());
+//     let val = $(this).val();
+//     let $jobList = $(".job-list");
+//     let $depList = $(".dep-list");
+//
+//     if (val == "") {
+//         $jobList.hide();
+//         $depList.hide();
+//     } else if (val == "1") {
+//         $jobList.show();
+//         $depList.hide();
+//     } else if (val == "2") {
+//         $jobList.hide();
+//         $depList.show();
+//     }
+// });
+
+
+// 직무 or 학과 선택 시 check박스 background-color 변경
+let $jobSelect = $(".job-big-cateogry");
+let $depSelect = $(".dep-big-cateogry");
+let $selectedCheckbox = null;
+
+function clickOption() {
+    let $jobSelect = $(".job-big-cateogry");
+    $('.job-name').on("click", $('.code-btn') ,function () {
+        if ($selectedCheckbox != null) {
+            $selectedCheckbox.css("background-color", "");
+            $selectedCheckbox.css("color", "");
+            $selectedCheckbox.css("font-weight", "");
+        }
+
+        $selectedCheckbox = $(this); // 새로 선택한 체크박스 저장
+
+        $selectedCheckbox.css("background-color", "#eaf4ff");
+        $selectedCheckbox.css("padding" , "10px 5PX");
+        $selectedCheckbox.css("border-radius", "5px");
+        $selectedCheckbox.css("color", "#007aff");
+        $selectedCheckbox.css("font-weight", "bold");
+    });
+}
+
+
+function clickOption2 (){
+    let $depSelect = $(".dep-big-cateogry");
+    $('.dep-name').on("click", $('.dep-big-category'), function () {
+        if ($selectedCheckbox != null) {
+            $selectedCheckbox.css("background-color", "");
+            $selectedCheckbox.css("color", "");
+            $selectedCheckbox.css("font-weight", "");
+        }
+
+        $selectedCheckbox = $(this); // 새로 선택한 체크박스 저장
+        // $selectedCheckbox.css("background-color", "#eaf4ff");
+        $selectedCheckbox.css("background-color", "#eaf4ff");
+        $selectedCheckbox.css("padding" , "10px 5PX");
+        $selectedCheckbox.css("border-radius", "5px");
+        $selectedCheckbox.css("color", "#007aff");
+        $selectedCheckbox.css("font-weight", "bold");
+    });
+}
+
+// $depSelect.on("click", function () {
+//     if ($selectedCheckbox !== null) {
+//         $selectedCheckbox.css("background-color", "");
+//         $selectedCheckbox.css("color", "");
+//         $selectedCheckbox.css("font-weight", "");
+//     }
+//
+//     $selectedCheckbox = $(this); // 새로 선택한 체크박스 저장
+//     $selectedCheckbox.css("background-color", "#eaf4ff");
+//     $selectedCheckbox.css("color", "#007aff");
+//     $selectedCheckbox.css("font-weight", "bold");
+// });
+
+// 체크박스 선택하고 공개 비공개 설정하기
+$(document).ready(function () {
+    $("input.check").change(function () {
+        var checkboxes = $("input.check:checked");
+        var checkboxIndexes = checkboxes
+            .map(function () {
+                return $(this).closest("tr").index();
+            })
+            .get();
+
+        checkboxes.each(function () {
+            var checkbox = $(this);
+            var checkboxIndex = checkbox.closest("tr").index();
+            var isChecked = checkbox.is(":checked");
+
+            if (isChecked) {
+                $(".user-table tbody tr:eq(" + checkboxIndex + ") .public-secret-select").change(function () {
+                    var selectElement = $(this);
+                    var selectValue = selectElement.val();
+                    handlePublicSecret(checkboxIndexes, selectValue);
+                });
+            }
+        });
+    });
+});
+
+function handlePublicSecret(checkboxIndexes, selectValue) {
+    checkboxIndexes.forEach(function (index) {
+        var publicSecretButton = $(".user-table tbody tr:eq(" + index + ") .public-secret-button");
+
+        if (selectValue === "1") {
+            publicSecretButton.text("공개").css({
+                "background-color": "#eaf4ff",
+                color: "#007aff",
+            });
+        } else if (selectValue === "0") {
+            publicSecretButton.text("비공개").css({
+                "background-color": "rgb(255, 237, 237)",
+                color: "red",
+            });
+        }
+    });
+}
+
+// span에 디비 값 넣기
+
+
+// 검색 눌렀을 때
+// $('.search-btn').on('click', function (){
+//     let codeNumber = $('.codeNumber').data('codenum');
+//     let userNumber = $(this).closest('.admin-category').find('.board-category').data('code');
+//     // console.log(userNumber);
+//
+//     let listNumber = $(this).closest('.list-name').find('.code-btn').val();
+//     let listCode = $(this).find('.code-btn').val();
+//     console.log(listCode);
+//     console.log(listNumber);
+//
+//     let code = $(this).closest('.job-list').find('.code-btn').val();
+//
+//     // console.log(code);
+//
+//     $.ajax({
+//         url : '/status/list',
+//         data : {mainCode : code},
+//         type : 'get',
+//         success : function (result){
+//             list(result);
+//         },
+//         error : function (){
+//             console.log("실패했다 이녀석아")
+//         }
+//     });
+//
+// });
+//
+// function list(result){
+//     let text = '';
+//
+//     result.forEach(r => {
+//         text += `
+//         <tr class="user-table-category">
+//                         <td class="checkbox">
+//                             <input type="checkbox" name="" class="check check-box" id="checking"
+//                                    th:data-number="${r.careerInfoNumber}">
+//                         </td>
+//                         <input type="hidden" data-codenum="${r.mainCode}" class="codeNumber">
+//                         <td class="board-category" data-value="${r.mainCode}" align="center">${r.mainName}</td>
+//                         <td class="board-name" align="center">${r.careerInfoTitle}</td>
+//                         <td class="board-writer" align="center">${r.userName}</td>
+//                         <td class="board-writer-date" align="center">${r.careerInfoDate}</td>
+//                         <td class="board-public-secret" align="center">
+//                             <select name="public-secret-select" class="public-secret-select" style="font-family: NanumSquareAcr;">
+//                                 <option value="">선택</option>
+//                                 <option value="1">공개</option>
+//                                 <option value="0">비공개</option>
+//                             </select>
+//                         </td>
+//                         <td className="board-status" align="center">`;
+//                         if(r.careerInfoStatus == 1){
+//                             text += `
+//                             <div class="public-button public-secret-button Y">공개</div>
+//                             `;
+//                         }
+//
+//                         if(r.careerInfoStatus == 0){
+//                             text += `
+//                             <div class="public-button public-secret-button N">비공개</div>
+//                             `;
+//                         }
+//                     text += `
+//                     </td>
+//                     </tr>`;
+//
+//     });
+//     $('tbody').html(text);
+// }
+```
+
+</details>
+
+<details>
+<summary>adminReport.js</summary>
+
+```java
+$(document).ready(function () {
+    $("input.check").change(function () {
+        var checkbox = $(this);
+        var isChecked = checkbox.is(":checked");
+        var row = checkbox.closest("tr");
+
+        if (isChecked) {
+            var selectElement = row.find(".user-report-select");
+            var selectValue = selectElement.val();
+            handleReportSelect(row, selectValue);
+        } else {
+            resetReportSelect(row);
+        }
+    });
+
+    $(".user-report-select").change(function () {
+        var selectElement = $(this);
+        var row = selectElement.closest("tr");
+        var isChecked = row.find("input.check").is(":checked");
+
+        if (isChecked) {
+            var selectValue = selectElement.val();
+            handleReportSelect(row, selectValue);
+        }
+    });
+
+    function handleReportSelect(row, selectValue) {
+        var blindButton = row.find(".blind-button");
+        var successButton = row.find(".success-button");
+
+        if (selectValue === "2") {
+            blindButton.text("신고회원").css({
+                "background-color": "rgb(255 214 156 / 57%)",
+            color: "rgb(254, 143, 0)",
+            });
+            successButton.text("신고회원").css({
+                "background-color": "rgb(255 214 156 / 57%)",
+                color: "rgb(254, 143, 0)",
+            });
+        // } else if (selectValue === "2") {
+        //     blindButton.text("14일 정지").css({
+        //         "background-color": "#eaf4ff",
+        //         color: "#007aff",
+        //     });
+        //     successButton.text("14일 정지").css({
+        //         "background-color": "#eaf4ff",
+        //         color: "#007aff",
+        //     });
+        } else if (selectValue === "1") {
+            blindButton.text("일반회원").css({
+                "background-color": "#eaf4ff",
+                color: "#007aff",
+            });
+            successButton.text("30일 정지").css({
+                "background-color": "#eaf4ff",
+                color: "#007aff",
+            });
+        } else if (selectValue === "3") {
+            blindButton.text("영구 정지").css({
+                "background-color": "rgb(255, 237, 237)",
+                color: "red",
+            });
+            successButton.text("영구 정지").css({
+                "background-color": "rgb(255, 237, 237)",
+                color: "red",
+            });
+        }
+    }
+
+    function resetReportSelect(row) {
+        // var blindButton = row.find(".blind-button");
+        var successButton = row.find(".success-button");
+
+        // blindButton.text("신고회원").css({
+        //     "background-color": "#eaf4ff",
+        //     color: "#007aff",
+        // });
+        successButton.text("영구 정지").css({
+            "background-color": "rgb(220 255 226)",
+            color: "#587c60",
+        });
+    }
+});
+
+```
+
+</details>
+
+<details>
+<summary>adminUser.js</summary>
+
+```java
+// 프로필 이미지 변경
+let $fileInput = $("#adminImageUpload");
+
+$fileInput.on("change", function () {
+    let src = URL.createObjectURL(this.files[0]);
+    $(".pfp-icon-image").attr("src", src);
+    console.log(src);
+});
+
+//체크박스 전체선택
+
+$("#checkAll").on("click", function () {
+    console.log("checkAll");
+    if ($(this).is(":checked")) {
+        $(".check").prop("checked", true);
+    } else {
+        $(".check").prop("checked", false);
+    }
+});
+
+$(".check").on("click", function () {
+    console.log("check");
+    if ($(".check:checked").length === $(".check").length) {
+        $("#checkAll").prop("checked", true);
+    } else {
+        $("#checkAll").prop("checked", false);
+    }
+});
+
+// let $OfficeWorkersBtn = $('.officeWorkers');
+// let $CollegeStudentBtn = $('.collegeStudent');
+//
+// $OfficeWorkersBtn.on('change', function(){
+//     $(this).parents('.select-btn').find('.hideNone').show();
+//     $(this).parents('.select-btn').find('.hide').hide();
+// });
+//
+// $CollegeStudentBtn.on('change', function(){
+//     $(this).parents('.select-btn').find('.hideNone').hide();
+//     $(this).parents('.select-btn').find('.hide').show();
+// });
+
+$("#identity").on("change", function () {
+    console.log($(this).val());
+    let val = $(this).val();
+    let $first = $(".hideNone");
+    let $second = $(".hide");
+    let $third = $(".hide2")
+
+    if (val == 'W') {
+        $first.show();
+        $second.hide();
+        $third.hide();
+    } else if (val == 'U') {
+        $first.hide();
+        $second.show();
+        $third.hide();
+    } else if (val == 'H') {
+        $first.hide();
+        $second.hide();
+        $third.show();
+    }
+});
+
+```
+
+</details>
+
+<details>
+<summary>careerStatus.js</summary>
+
+```java
+// 진로정보 상태 변경
+$(document).ready(function() {
+    $("#changeStatusBtn").on("click", function() {
+        changeStatus();
+    });
+});
+
+
+function changeStatus() {
+    let $checkedBox = $('.check-box:checked');
+    let careerInfoNumber = [];
+    let careerInfoStatus = [];
+
+    for(let i=0; i<$checkedBox.length; i++){
+        careerInfoNumber.push( $checkedBox.eq(i).data('number'));
+        careerInfoStatus.push($checkedBox.closest('.user-table-category').find('.public-secret-select').val());
+    }
+
+
+    console.log(careerInfoNumber)
+    console.log('=============================')
+    console.log(careerInfoStatus)
+    // var communityNumber = document.getElementById("communityNumber").value;
+    // var currentStatus = document.getElementById("currentStatus").value; // 현재 상태 값을 가져옵니다.
+
+    if (careerInfoNumber === "") {
+        alert("게시글 번호를 입력해주세요.");
+        return false;
+    }
+
+    // var newStatus = currentStatus == "1" ? "0" : "1";
+
+    $.ajax({
+        type: "PATCH",
+        url: "/status/updateCareer",
+        contentType: "application/json; charset=utf-8",
+        traditional : true,
+        data: JSON.stringify({careerInfoNumber: careerInfoNumber, careerInfoStatus: careerInfoStatus}),
+        success: function() {
+            alert("변경 성공");
+        },
+        error: function() {
+            alert("변경 실패");
+        }
+    });
+}
+```
+
+</details>
+
+<details>
+<summary>commentReportStatus.js</summary>
+
+```java
+// 댓글신고 상태 변경
+$(document).ready(function() {
+    $("#changeStatusBtn").on("click", function() {
+        changeStatus2();
+    });
+});
+
+function changeStatus2() {
+    let $checkedBox = $('.check-box:checked');
+    let policeVo = {};
+    let policeVoArr = [];
+
+    let commentNumber = [];
+    let status = [];
+    let bigCode = [];
+
+    for(let i=0; i<$checkedBox.length; i++){
+        policeVo.commentNumber= $checkedBox.eq(i).data('number');
+        policeVo.status = $checkedBox.eq(i).closest('.user-table-category').find('.user-report-select').val();
+        policeVo.bigCode = $checkedBox.eq(i).data('code');
+
+        policeVoArr.push({...policeVo});
+    }
+
+    console.log(policeVoArr)
+
+
+    // console.log(commentNumber)
+    // console.log('=============================')
+    // console.log(status)
+    // var communityNumber = document.getElementById("communityNumber").value;
+    // var currentStatus = document.getElementById("currentStatus").value; // 현재 상태 값을 가져옵니다.
+
+    // if (commentNumber == "") {
+    //     alert("게시글 번호를 입력해주세요.");
+    //     return false;
+    // }
+
+    // var newStatus = currentStatus == "1" ? "0" : "1";
+    // let status = $('.status1').val() == '1' ? '0' : '1';
+    // let commentNumber1 = $('.commentNumber1').val();
+    // console.log(commentNumber);
+    $.ajax({
+        type: "PATCH",
+        url: "/status/updateCommentReport",
+        contentType: "application/json; charset=utf-8",
+        data: JSON.stringify(policeVoArr),
+        success: function() {
+            // console.log(commentNumber);
+            // alert("변경 성공");
+            // $('.status1').val(status);
+            // console.log(status);
+        },
+        error: function() {
+            alert("변경 실패");
+        }
+    });
+}
+
+
+
+
+// $('#changeStatusBtn').on('click', function (){
+//     let status = $('.status1').val() == '1' ? '0' : '1';
+//     let commentNumber1 = $('.commentNumber1').val();
+//     let code = $('#checking').data('code');
+//     console.log("--------------------")
+//     console.log(commentNumber1);
+//     console.log("--------------------")
+//     $.ajax({
+//         type: "PATCH",
+//         url: "/status/updateCommentReport",
+//         contentType: "application/json; charset=utf-8",
+//         traditional : true,
+//         data: JSON.stringify({commentNumber: commentNumber1, status: status, bigCode : code}),
+//         success: function() {
+//             console.log(commentNumber1);
+//             alert("변경 성공");
+//             $('.status1').val(status);
+//             console.log(status);
+//         },
+//         error: function() {
+//             alert("변경 실패");
+//         }
+//     });
+// })
+
+
+// 체크박스 선택시 색깔 변경
+$(document).ready(function () {
+    $("input.check").change(function () {
+        var checkbox = $(this);
+        var isChecked = checkbox.is(":checked");
+        var row = checkbox.closest("tr");
+
+        if (isChecked) {
+            var selectElement = row.find(".user-report-select");
+            var selectValue = selectElement.val();
+            handleReportSelect(row, selectValue);
+        } else {
+            resetReportSelect(row);
+        }
+    });
+
+    $(".user-report-select").change(function () {
+        var selectElement = $(this);
+        var row = selectElement.closest("tr");
+        var isChecked = row.find("input.check").is(":checked");
+
+        if (isChecked) {
+            var selectValue = selectElement.val();
+            handleReportSelect(row, selectValue);
+        }
+    });
+
+    function handleReportSelect(row, selectValue) {
+        var blindButton = row.find(".blind-button");
+        var successButton = row.find(".success-button");
+
+        if (selectValue === "1") {
+            blindButton.text("공개").css({
+                "background-color": "#eaf4ff",
+                color: "#007aff",
+            });
+            successButton.text("공개").css({
+                "background-color": "#eaf4ff",
+                color: "#007aff",
+            });
+            // } else if (selectValue === "2") {
+            //     blindButton.text("14일 정지").css({
+            //         "background-color": "#eaf4ff",
+            //         color: "#007aff",
+            //     });
+            //     successButton.text("14일 정지").css({
+            //         "background-color": "#eaf4ff",
+            //         color: "#007aff",
+            //     });
+            // } else if (selectValue === "3") {
+            //     blindButton.text("30일 정지").css({
+            //         "background-color": "#eaf4ff",
+            //         color: "#007aff",
+            //     });
+            //     successButton.text("30일 정지").css({
+            //         "background-color": "#eaf4ff",
+            //         color: "#007aff",
+            //     });
+        } else if (selectValue === "0") {
+            blindButton.text("비공개").css({
+                "background-color": "rgb(255, 237, 237)",
+                color: "red",
+            });
+            successButton.text("비공개").css({
+                "background-color": "rgb(255, 237, 237)",
+                color: "red",
+            });
+        }
+    }
+
+    function resetReportSelect(row) {
+        // var blindButton = row.find(".blind-button");
+        var successButton = row.find(".success-button");
+
+        // blindButton.text("신고회원").css({
+        //     "background-color": "#eaf4ff",
+        //     color: "#007aff",
+        // });
+        successButton.text("영구 정지").css({
+            "background-color": "rgb(220 255 226)",
+            color: "#587c60",
+        });
+    }
+});
+
+```
+
+</details>
+
+<details>
+<summary>reportStatus.js</summary>
+
+```java
+// 신고게시글 상태 변경
+$(document).ready(function() {
+    $("#changeStatusBtn").on("click", function() {
+        changeStatus3();
+    });
+});
+
+
+function changeStatus3() {
+    let $checkedBox = $('.check-box:checked');
+    let policeVo = {};
+    let policeVoArr = [];
+
+    let postNumber = [];
+    let status = [];
+    let bigCode = [];
+
+    for(let i=0; i<$checkedBox.length; i++){
+        policeVo.postNumber= $checkedBox.eq(i).data('number');
+        policeVo.status = $checkedBox.eq(i).closest('.user-table-category').find('.user-report-select').val();
+        policeVo.bigCode = $checkedBox.eq(i).data('code');
+
+        policeVoArr.push({...policeVo});
+    }
+
+
+    console.log(policeVoArr)
+    // var communityNumber = document.getElementById("communityNumber").value;
+    // var currentStatus = document.getElementById("currentStatus").value; // 현재 상태 값을 가져옵니다.
+
+    // if (policeNumber == "") {
+    //     alert("게시글 번호를 입력해주세요.");
+    //     return false;
+    // }
+
+    // var newStatus = currentStatus == "1" ? "0" : "1";
+
+    $.ajax({
+        type: "patch",
+        url: "/status/updateBoard",
+        contentType: "application/json; charset=utf-8",
+        traditional : true,
+        data: JSON.stringify(policeVoArr),
+        success: function() {
+            alert("변경 성공");
+        },
+        error: function() {
+            alert("변경 실패");
+        }
+    });
+}
+
+$(document).ready(function () {
+    $("input.check").change(function () {
+        var checkbox = $(this);
+        var isChecked = checkbox.is(":checked");
+        var row = checkbox.closest("tr");
+
+        if (isChecked) {
+            var selectElement = row.find(".user-report-select");
+            var selectValue = selectElement.val();
+            handleReportSelect(row, selectValue);
+        } else {
+            resetReportSelect(row);
+        }
+    });
+
+    $(".user-report-select").change(function () {
+        var selectElement = $(this);
+        var row = selectElement.closest("tr");
+        var isChecked = row.find("input.check").is(":checked");
+
+        if (isChecked) {
+            var selectValue = selectElement.val();
+            handleReportSelect(row, selectValue);
+        }
+    });
+
+    function handleReportSelect(row, selectValue) {
+        var blindButton = row.find(".blind-button");
+        var successButton = row.find(".success-button");
+
+        if (selectValue === "1") {
+            blindButton.text("공개").css({
+                "background-color": "rgb(255, 214 ,156)",
+                color: "rgb(254, 143, 0)",
+            });
+            successButton.text("공개").css({
+                "background-color": "rgb(255, 214 ,156)",
+                color: "rgb(254, 143, 0)",
+            });
+
+        } else if (selectValue === "0") {
+            blindButton.text("비공개").css({
+                "background-color": "rgb(255, 237, 237)",
+                color: "red",
+            });
+            successButton.text("비공개").css({
+                "background-color": "rgb(255, 237, 237)",
+                color: "red",
+            });
+        }
+    }
+});
+
+```
+
+</details>
+
+<details>
+<summary>shareStatus.js</summary>
+
+```java
+// 나눔 상태 변경
+$(document).ready(function() {
+    $("#changeStatusBtn").on("click", function() {
+        changeStatus();
+    });
+});
+
+
+function changeStatus() {
+    let $checkedBox = $('.check-box:checked');
+    let shareNumber = [];
+    let shareStatus = [];
+
+    for(let i=0; i<$checkedBox.length; i++){
+        shareNumber.push( $checkedBox.eq(i).data('number'));
+        shareStatus.push($checkedBox.closest('.user-table-category').find('.public-secret-select').val());
+    }
+
+
+    console.log(shareNumber)
+    console.log('=============================')
+    console.log(shareStatus)
+    // var communityNumber = document.getElementById("communityNumber").value;
+    // var currentStatus = document.getElementById("currentStatus").value; // 현재 상태 값을 가져옵니다.
+
+    if (shareNumber === "") {
+        alert("게시글 번호를 입력해주세요.");
+        return false;
+    }
+
+    // var newStatus = currentStatus == "1" ? "0" : "1";
+
+    $.ajax({
+        type: "PATCH",
+        url: "/status/updateShare",
+        contentType: "application/json; charset=utf-8",
+        traditional : true,
+        data: JSON.stringify({shareNumber: shareNumber, shareStatus: shareStatus}),
+        success: function() {
+            alert("변경 성공");
+        },
+        error: function() {
+            alert("변경 실패");
+        }
+    });
+}
+
+
+// 선택시 비공개로 바꾸기
+$(document).ready(function () {
+    $("input.check").change(function () {
+        var checkboxes = $("input.check:checked");
+        var checkboxIndexes = checkboxes
+            .map(function () {
+                return $(this).closest("tr").index();
+            })
+            .get();
+
+        checkboxes.each(function () {
+            var checkbox = $(this);
+            var checkboxIndex = checkbox.closest("tr").index();
+            var isChecked = checkbox.is(":checked");
+
+            if (isChecked) {
+                $(".user-table tbody tr:eq(" + checkboxIndex + ") .public-secret-select").change(function () {
+                    var selectElement = $(this);
+                    var selectValue = selectElement.val();
+                    handlePublicSecret(checkboxIndexes, selectValue);
+                });
+            }
+        });
+    });
+});
+
+function handlePublicSecret(checkboxIndexes, selectValue) {
+    checkboxIndexes.forEach(function (index) {
+        var publicSecretButton = $(".user-table tbody tr:eq(" + index + ") .public-secret-button");
+
+        if (selectValue === "1") {
+            publicSecretButton.text("공개").css({
+                "background-color": "#eaf4ff",
+                color: "#007aff",
+            });
+        } else if (selectValue === "2") {
+            publicSecretButton.text("비공개").css({
+                "background-color": "rgb(255, 237, 237)",
+                color: "red",
+            });
+        }
+    });
+}
+```
+
+</details>
+
+<details>
+<summary>status.js</summary>
+
+```java
+// 커뮤니티 상태 변경
+$(document).ready(function() {
+    $("#changeStatusBtn").on("click", function() {
+        changeStatus();
+    });
+});
+
+// <button id="changeStatusBtn">변경</button>
+
+function changeStatus() {
+    let $checkedBox = $('.check-box:checked');
+    let communityNumber = [];
+    let currentStatus = [];
+
+    for(let i=0; i<$checkedBox.length; i++){
+        communityNumber.push( $checkedBox.eq(i).data('number'));
+        currentStatus.push($checkedBox.closest('.user-table-category').find('.public-secret-select').val());
+    }
+
+
+    console.log(communityNumber)
+    console.log('=============================')
+    console.log(currentStatus)
+    // var communityNumber = document.getElementById("communityNumber").value;
+    // var currentStatus = document.getElementById("currentStatus").value; // 현재 상태 값을 가져옵니다.
+
+    if (communityNumber === "") {
+        alert("게시글 번호를 입력해주세요.");
+        return false;
+    }
+
+    // var newStatus = currentStatus == "1" ? "0" : "1";
+
+    $.ajax({
+        type: "POST",
+        url: "/status/update",
+        contentType: "application/json; charset=utf-8",
+        traditional : true,
+        data: JSON.stringify({communityNumber: communityNumber, communityStatus: currentStatus}),
+        success: function() {
+            alert("변경이 완료되었습니다.");
+        },
+        error: function() {
+            alert("변경에 실패하였습니다.");
+        }
+    });
+}
+
+
+
+
+
+```
+
+</details>
+
+<details>
+<summary>userStatus.js</summary>
+
+```java
+// 신고회원 상태 변경
+$(document).ready(function() {
+    $("#changeStatusBtn").on("click", function() {
+        changeStatus();
+    });
+});
+
+
+function changeStatus() {
+    let $checkedBox = $('.check-box:checked');
+    let userNumber = [];
+    let userStatus = [];
+
+    for(let i=0; i<$checkedBox.length; i++){
+        userNumber.push( $checkedBox.eq(i).data('number'));
+        userStatus.push($checkedBox.closest('.user-table-category').find('.user-report-select').val());
+    }
+
+
+    console.log(userNumber)
+    console.log('=============================')
+    console.log(userStatus)
+    // var communityNumber = document.getElementById("communityNumber").value;
+    // var currentStatus = document.getElementById("currentStatus").value; // 현재 상태 값을 가져옵니다.
+
+    if (userNumber === "") {
+        alert("게시글 번호를 입력해주세요.");
+        return false;
+    }
+
+    // var newStatus = currentStatus == "1" ? "0" : "1";
+
+    $.ajax({
+        type: "PATCH",
+        url: "/status/updateUser",
+        contentType: "application/json; charset=utf-8",
+        traditional : true,
+        data: JSON.stringify({userNumber: userNumber, userStatus: userStatus}),
+        success: function() {
+            alert("변경 성공");
+        },
+        error: function() {
+            alert("변경 실패");
+        }
+    });
+}
+```
+
+</details>
