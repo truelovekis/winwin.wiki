@@ -2124,3 +2124,9 @@ function changeStatus() {
 ![스크린샷 2023-08-07 145726](https://github.com/truelovekis/NewLightProject/assets/126245385/a9c9e669-493c-4982-984b-d42b5e24bb15)
 
 </details>
+
+## 🎥gif
+<details>
+<summary>관리자 전체 흐름</summary>
+<img src="https://github.com/truelovekis/NewLightProject/assets/126245385/578f679d-e348-438e-9934-41aabea0e96c" width= 600px/>
+</details>
