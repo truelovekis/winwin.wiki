@@ -219,12 +219,7 @@ public class StatusController {
     public void modifyBoard(@RequestBody List<PoliceVo> policeVoList){
         System.out.println(policeVoList);
         adminService.modifyBoardReportStatus(policeVoList);
-//        for (int i = 0; i < policeNumberList.size(); i++) {
-//            Long policeBoard = Long.parseLong(policeNumberList.get(i));
-//            String boardStatus = boardStatusList.get(i);
-//            adminService.modifyBoardReportStatus(policeBoard, boardStatus);
-//        }
-//        return "변경성공";
+
     }
 
     // 신고 댓글 상태 변경
@@ -248,11 +243,7 @@ public class StatusController {
         return adminService.findCategoryH();
     }
 
-//    @GetMapping("/list")
-//    public List<AdminVo> findCategoryList(AdminVo adminVo , AdminCareerSearchVo adminCareerSearchVo){
-//
-//        return adminService.findSearchCareer(adminCareerSearchVo);
-//    }
+
 
 }
 
@@ -377,9 +368,7 @@ public class AdminService {
 
     // 신고 게시글 상태 변경
     public void modifyBoardReportStatus(List<PoliceVo> policeVoList) {
-//        if(postNumber == null || boardStatus == null){
-//            throw new IllegalArgumentException("신고 게시글 수정 정보 누락");
-//        }
+
         String bigCode = null;
         for (int i = 0; i < policeVoList.size(); i++) {
             bigCode = policeVoList.get(i).getBigCode();
@@ -663,61 +652,6 @@ public class AdminService {
 
     <!--  전체 게시글 신고 조회  -->
     <select id="selectReport" resultType="policeVo">
---         SELECT POLICE_NUMBER, BC.BIG_NAME, BOARD_NUMBER, PC.CATEGORY_NAME, J1. USER_NUMBER,
---                TO_CHAR(POLICE_DATE,'YYYY-MM-DD') AS POLICE_DATE,
---                TITLE, STATUS,
---                U.USER_NAME, U.USER_ID
---         FROM (
---                  SELECT POLICE_NUMBER, PB.BIG_CODE, BOARD_NUMBER, POLICE_CATEGORY, USER_NUMBER, POLICE_DATE,
---                         C.TITLE, C.STATUS
---                  FROM POLICE_BOARD PB
---                           JOIN (
---                      SELECT COMMUNITY_NUMBER, COMMUNITY_TITLE AS TITLE, COMMUNITY_STATUS AS STATUS, 400 AS BIG_CODE
---                      FROM COMMUNITY
---                  ) C
---                                ON PB.BIG_CODE = C.BIG_CODE AND PB.BOARD_NUMBER = C.COMMUNITY_NUMBER
---
---                  UNION ALL
---                  SELECT POLICE_NUMBER, PB.BIG_CODE, BOARD_NUMBER, POLICE_CATEGORY, USER_NUMBER, POLICE_DATE,
---                         Q.TITLE, Q.STATUS
---                  FROM POLICE_BOARD PB
---                           JOIN (
---                      SELECT QNA_NUMBER, QNA_TITLE AS TITLE, QNA_STATUS AS STATUS, 300 AS BIG_CODE
---                      FROM QNA
---                  ) Q
---                                ON PB.BIG_CODE = Q.BIG_CODE AND PB.BOARD_NUMBER = Q.QNA_NUMBER
---                  UNION ALL
---                  SELECT POLICE_NUMBER, PB.BIG_CODE, BOARD_NUMBER, POLICE_CATEGORY, USER_NUMBER, POLICE_DATE,
---                         CI.TITLE, CI.STATUS
---                  FROM POLICE_BOARD PB
---                           JOIN (
---                      SELECT CAREERINFO_NUMBER, CAREERINFO_TITLE AS TITLE, '0' AS STATUS, 200 AS BIG_CODE
---                      FROM CAREERINFO
---                  ) CI
---                                ON PB.BIG_CODE = CI.BIG_CODE AND PB.BOARD_NUMBER = CI.CAREERINFO_NUMBER
---                  UNION ALL
---                  SELECT POLICE_NUMBER, PB.BIG_CODE, BOARD_NUMBER, POLICE_CATEGORY, USER_NUMBER, POLICE_DATE,
---                         S.TITLE, S.STATUS
---                  FROM POLICE_BOARD PB
---                           JOIN (
---                      SELECT STUDY_NUMBER, STUDY_TITLE AS TITLE, STUDY_STATUS AS STATUS, 500 AS BIG_CODE
---                      FROM STUDY
---                  ) S
---                                ON PB.BIG_CODE = S.BIG_CODE AND PB.BOARD_NUMBER = S.STUDY_NUMBER
---                  UNION ALL
---                  SELECT POLICE_NUMBER, PB.BIG_CODE, BOARD_NUMBER, POLICE_CATEGORY, USER_NUMBER, POLICE_DATE,
---                         SH.TITLE, SH.STATUS
---                  FROM POLICE_BOARD PB
---                           JOIN (
---                      SELECT SHARE_NUMBER, SHARE_TITLE AS TITLE, SHARE_STATUS AS STATUS, 600 AS BIG_CODE
---                      FROM SHARE_FREE
---                  ) SH
---                                ON PB.BIG_CODE = SH.BIG_CODE AND PB.BOARD_NUMBER = SH.SHARE_NUMBER
---              )J1
---                  JOIN BIG_CATEGORY BC ON J1.BIG_CODE = BC.BIG_CODE
---                  JOIN POLICE_CATEGORY PC ON J1.POLICE_CATEGORY = PC.CATEGORY_NUMBER
---                  JOIN WW_USER U ON J1.USER_NUMBER = U.USER_NUMBER
-
         SELECT POLICE_NUMBER, BC.BIG_NAME, BC.BIG_CODE, BOARD_NUMBER, PC.CATEGORY_NAME, J1. USER_NUMBER,
         TO_CHAR(POLICE_DATE,'YYYY-MM-DD') AS POLICE_DATE,
         TITLE, STATUS, POST_NUMBER,
@@ -790,50 +724,6 @@ public class AdminService {
     </select>
 
     <!-- 검색한 게시글 신고 조회-->
-<!--    <select id="selectSearchReport" parameterType="adminReportSearchVo" resultType="adminVo">-->
-<!--        SELECT WU.USER_NUMBER,-->
-<!--        pb.police_number as police_number,-->
-<!--        WU.USER_NAME,-->
-<!--        USER_ID,-->
-<!--        big_name,-->
-<!--        to_char(Pb.police_date, 'yyyy-mm-dd') as police_date,-->
-<!--        PC.CATEGORY_NAME as category_name,-->
-<!--        PB.BOARD_STATUS as status-->
-<!--        FROM WW_USER WU-->
-<!--        LEFT OUTER JOIN police_board pb on WU.user_number = pb.user_number-->
-<!--        left outer join big_category bc on pb.big_code = bc.big_code-->
-<!--        LEFT OUTER JOIN POLICE_CATEGORY PC ON PB.police_category = PC.category_number-->
-<!--        <trim prefix="WHERE" prefixOverrides="AND">-->
-<!--            <if test="name != null and name != ''">-->
-<!--                AND WU.USER_NAME LIKE '%' || #{name} || '%'-->
-<!--            </if>-->
-<!--            <if test="bigCode != null and bigCode != ''">-->
-<!--                AND bc.BIG_CODE LIKE '%' || #{bigCode} || '%'-->
-<!--            </if>-->
-<!--            <if test="code != null and code != ''">-->
-<!--                AND PC.CATEGORY_NUMBER LIKE '%' || #{code} || '%'-->
-<!--            </if>-->
-<!--            <if test="status != null and status != ''">-->
-<!--                AND BOARD_STATUS LIKE '%' || #{status} || '%'-->
-<!--            </if>-->
-<!--        </trim>-->
-<!--    </select>-->
-
-<!--  전체 댓글 신고 조회   -->
-    <select id="selectReportComment" resultType="policeCommentVo">
-<!--    SELECT WU.USER_NUMBER,-->
-<!--           pc.police_NUMBER,-->
-<!--    WU.USER_NAME,-->
-<!--    USER_ID,-->
-<!--    big_name,-->
-<!--    Pc.comment_date,-->
-<!--    PC2.CATEGORY_NAME as police_category_name,-->
-<!--    pc.comment_status-->
-<!--    FROM WW_USER WU-->
-<!--    JOIN police_comment pc on WU.user_number = pc.user_number-->
-<!--    join big_category bc on pc.big_code = bc.big_code-->
-<!--    JOIN POLICE_CATEGORY PC2 on pc.police_category = PC2.category_number-->
-
         SELECT J1.POLICE_NUMBER, BC.BIG_NAME, COMMENT_NUMBER, PC.CATEGORY_NAME, J1. USER_NUMBER,
         TO_CHAR(COMMENT_DATE,'YYYY-MM-DD') AS COMMENT_DATE,
         CONTENT, STATUS,
@@ -896,36 +786,6 @@ public class AdminService {
             </if>
         </trim>
     </select>
-<!--  검색한 댓글 신고 조회  -->
-<!--    <select id="selectSearchReportComment" parameterType="adminCommentReportSearchVo" resultType="adminVo">-->
-<!--        SELECT WU.USER_NUMBER,-->
-<!--               pc.police_number,-->
-<!--               WU.USER_NAME,-->
-<!--               USER_ID,-->
-<!--               big_name,-->
-<!--               Pc.comment_date,-->
-<!--               PC2.CATEGORY_NAME as police_category_name,-->
-<!--               pc.comment_status-->
-<!--        FROM WW_USER WU-->
-<!--                 LEFT OUTER JOIN police_comment pc on WU.user_number = pc.user_number-->
-<!--                 left outer join big_category bc on pc.big_code = bc.big_code-->
-<!--                 LEFT OUTER JOIN POLICE_CATEGORY PC2 on pc.police_category = PC2.category_number-->
-<!--        <trim prefix="WHERE" prefixOverrides="AND">-->
-<!--            <if test="name != null and name != ''">-->
-<!--                AND WU.USER_NAME LIKE '%' || #{name} || '%'-->
-<!--            </if>-->
-<!--            <if test="bigCode != null and bigCode != ''">-->
-<!--                AND bc.BIG_CODE LIKE '%' || #{bigCode} || '%'-->
-<!--            </if>-->
-<!--            <if test="code != null and code != ''">-->
-<!--                AND PC2.CATEGORY_NUMBER LIKE '%' || #{code} || '%'-->
-<!--            </if>-->
-<!--            <if test="status != null and status != ''">-->
-<!--                AND COMMENT_STATUS LIKE '%' || #{status} || '%'-->
-<!--            </if>-->
-<!--        </trim>-->
-<!--    </select>-->
-
 
     <!--  게시판(커뮤니티) 상태 변경  -->
     <update id="updateStatus">
@@ -1078,14 +938,6 @@ function handlePublicSecret(checkboxIndexes, selectValue) {
 ```js
 import * as admin from './module/adminModule.js';
 
-// mainCategory 불러오기
-// 1차 카테고리
-let $category1 = $(".search-text2");
-// 2차 카테고리
-// let $jobBox = $(".second-job-box");
-// // 3차 카테고리
-// let $depBox = $(".third-job-box");
-
 $(".maincode").on("change", function () {
     let $jobList = $(".job-list");
     let $depList = $('.dep-list');
@@ -1105,18 +957,7 @@ $(".maincode").on("change", function () {
         $depList.css('opacity', '1');
         admin.careerDepList(makeDepList);
     }
-    // if($(this).val() == "2"){
-    //     $.ajax({
-    //         url: "/status/CateDep",
-    //         type: "get",
-    //         data: {mainCode: ss},
-    //         dataType : 'json',
-    //         success: function (result) {
-    //             makeMiddleCate(result);
-    //         },
-    //     });
-    // }
-    // $('.job-list').html(text);
+
 });
 
 $('.list1').on('click', '.code-btn', function (){
@@ -1167,26 +1008,6 @@ function makeJobList(result){
     return text2;
 }
 
-// 직무 or 학과 checkbox클릭시 발생되는 이벤트
-
-// $("#job-dep").on("change", function () {
-//     console.log($(this).val());
-//     let val = $(this).val();
-//     let $jobList = $(".job-list");
-//     let $depList = $(".dep-list");
-//
-//     if (val == "") {
-//         $jobList.hide();
-//         $depList.hide();
-//     } else if (val == "1") {
-//         $jobList.show();
-//         $depList.hide();
-//     } else if (val == "2") {
-//         $jobList.hide();
-//         $depList.show();
-//     }
-// });
-
 
 // 직무 or 학과 선택 시 check박스 background-color 변경
 let $jobSelect = $(".job-big-cateogry");
@@ -1232,19 +1053,6 @@ function clickOption2 (){
     });
 }
 
-// $depSelect.on("click", function () {
-//     if ($selectedCheckbox !== null) {
-//         $selectedCheckbox.css("background-color", "");
-//         $selectedCheckbox.css("color", "");
-//         $selectedCheckbox.css("font-weight", "");
-//     }
-//
-//     $selectedCheckbox = $(this); // 새로 선택한 체크박스 저장
-//     $selectedCheckbox.css("background-color", "#eaf4ff");
-//     $selectedCheckbox.css("color", "#007aff");
-//     $selectedCheckbox.css("font-weight", "bold");
-// });
-
 // 체크박스 선택하고 공개 비공개 설정하기
 $(document).ready(function () {
     $("input.check").change(function () {
@@ -1289,79 +1097,6 @@ function handlePublicSecret(checkboxIndexes, selectValue) {
     });
 }
 
-// span에 디비 값 넣기
-
-
-// 검색 눌렀을 때
-// $('.search-btn').on('click', function (){
-//     let codeNumber = $('.codeNumber').data('codenum');
-//     let userNumber = $(this).closest('.admin-category').find('.board-category').data('code');
-//     // console.log(userNumber);
-//
-//     let listNumber = $(this).closest('.list-name').find('.code-btn').val();
-//     let listCode = $(this).find('.code-btn').val();
-//     console.log(listCode);
-//     console.log(listNumber);
-//
-//     let code = $(this).closest('.job-list').find('.code-btn').val();
-//
-//     // console.log(code);
-//
-//     $.ajax({
-//         url : '/status/list',
-//         data : {mainCode : code},
-//         type : 'get',
-//         success : function (result){
-//             list(result);
-//         },
-//         error : function (){
-//             console.log("실패했다 이녀석아")
-//         }
-//     });
-//
-// });
-//
-// function list(result){
-//     let text = '';
-//
-//     result.forEach(r => {
-//         text += `
-//         <tr class="user-table-category">
-//                         <td class="checkbox">
-//                             <input type="checkbox" name="" class="check check-box" id="checking"
-//                                    th:data-number="${r.careerInfoNumber}">
-//                         </td>
-//                         <input type="hidden" data-codenum="${r.mainCode}" class="codeNumber">
-//                         <td class="board-category" data-value="${r.mainCode}" align="center">${r.mainName}</td>
-//                         <td class="board-name" align="center">${r.careerInfoTitle}</td>
-//                         <td class="board-writer" align="center">${r.userName}</td>
-//                         <td class="board-writer-date" align="center">${r.careerInfoDate}</td>
-//                         <td class="board-public-secret" align="center">
-//                             <select name="public-secret-select" class="public-secret-select" style="font-family: NanumSquareAcr;">
-//                                 <option value="">선택</option>
-//                                 <option value="1">공개</option>
-//                                 <option value="0">비공개</option>
-//                             </select>
-//                         </td>
-//                         <td className="board-status" align="center">`;
-//                         if(r.careerInfoStatus == 1){
-//                             text += `
-//                             <div class="public-button public-secret-button Y">공개</div>
-//                             `;
-//                         }
-//
-//                         if(r.careerInfoStatus == 0){
-//                             text += `
-//                             <div class="public-button public-secret-button N">비공개</div>
-//                             `;
-//                         }
-//                     text += `
-//                     </td>
-//                     </tr>`;
-//
-//     });
-//     $('tbody').html(text);
-// }
 ```
 
 </details>
@@ -1409,15 +1144,6 @@ $(document).ready(function () {
                 "background-color": "rgb(255 214 156 / 57%)",
                 color: "rgb(254, 143, 0)",
             });
-        // } else if (selectValue === "2") {
-        //     blindButton.text("14일 정지").css({
-        //         "background-color": "#eaf4ff",
-        //         color: "#007aff",
-        //     });
-        //     successButton.text("14일 정지").css({
-        //         "background-color": "#eaf4ff",
-        //         color: "#007aff",
-        //     });
         } else if (selectValue === "1") {
             blindButton.text("일반회원").css({
                 "background-color": "#eaf4ff",
@@ -1442,11 +1168,6 @@ $(document).ready(function () {
     function resetReportSelect(row) {
         // var blindButton = row.find(".blind-button");
         var successButton = row.find(".success-button");
-
-        // blindButton.text("신고회원").css({
-        //     "background-color": "#eaf4ff",
-        //     color: "#007aff",
-        // });
         successButton.text("영구 정지").css({
             "background-color": "rgb(220 255 226)",
             color: "#587c60",
@@ -1490,19 +1211,6 @@ $(".check").on("click", function () {
         $("#checkAll").prop("checked", false);
     }
 });
-
-// let $OfficeWorkersBtn = $('.officeWorkers');
-// let $CollegeStudentBtn = $('.collegeStudent');
-//
-// $OfficeWorkersBtn.on('change', function(){
-//     $(this).parents('.select-btn').find('.hideNone').show();
-//     $(this).parents('.select-btn').find('.hide').hide();
-// });
-//
-// $CollegeStudentBtn.on('change', function(){
-//     $(this).parents('.select-btn').find('.hideNone').hide();
-//     $(this).parents('.select-btn').find('.hide').show();
-// });
 
 $("#identity").on("change", function () {
     console.log($(this).val());
@@ -1614,22 +1322,6 @@ function changeStatus2() {
 
     console.log(policeVoArr)
 
-
-    // console.log(commentNumber)
-    // console.log('=============================')
-    // console.log(status)
-    // var communityNumber = document.getElementById("communityNumber").value;
-    // var currentStatus = document.getElementById("currentStatus").value; // 현재 상태 값을 가져옵니다.
-
-    // if (commentNumber == "") {
-    //     alert("게시글 번호를 입력해주세요.");
-    //     return false;
-    // }
-
-    // var newStatus = currentStatus == "1" ? "0" : "1";
-    // let status = $('.status1').val() == '1' ? '0' : '1';
-    // let commentNumber1 = $('.commentNumber1').val();
-    // console.log(commentNumber);
     $.ajax({
         type: "PATCH",
         url: "/status/updateCommentReport",
@@ -1646,35 +1338,6 @@ function changeStatus2() {
         }
     });
 }
-
-
-
-
-// $('#changeStatusBtn').on('click', function (){
-//     let status = $('.status1').val() == '1' ? '0' : '1';
-//     let commentNumber1 = $('.commentNumber1').val();
-//     let code = $('#checking').data('code');
-//     console.log("--------------------")
-//     console.log(commentNumber1);
-//     console.log("--------------------")
-//     $.ajax({
-//         type: "PATCH",
-//         url: "/status/updateCommentReport",
-//         contentType: "application/json; charset=utf-8",
-//         traditional : true,
-//         data: JSON.stringify({commentNumber: commentNumber1, status: status, bigCode : code}),
-//         success: function() {
-//             console.log(commentNumber1);
-//             alert("변경 성공");
-//             $('.status1').val(status);
-//             console.log(status);
-//         },
-//         error: function() {
-//             alert("변경 실패");
-//         }
-//     });
-// })
-
 
 // 체크박스 선택시 색깔 변경
 $(document).ready(function () {
@@ -1716,24 +1379,6 @@ $(document).ready(function () {
                 "background-color": "#eaf4ff",
                 color: "#007aff",
             });
-            // } else if (selectValue === "2") {
-            //     blindButton.text("14일 정지").css({
-            //         "background-color": "#eaf4ff",
-            //         color: "#007aff",
-            //     });
-            //     successButton.text("14일 정지").css({
-            //         "background-color": "#eaf4ff",
-            //         color: "#007aff",
-            //     });
-            // } else if (selectValue === "3") {
-            //     blindButton.text("30일 정지").css({
-            //         "background-color": "#eaf4ff",
-            //         color: "#007aff",
-            //     });
-            //     successButton.text("30일 정지").css({
-            //         "background-color": "#eaf4ff",
-            //         color: "#007aff",
-            //     });
         } else if (selectValue === "0") {
             blindButton.text("비공개").css({
                 "background-color": "rgb(255, 237, 237)",
@@ -1747,13 +1392,8 @@ $(document).ready(function () {
     }
 
     function resetReportSelect(row) {
-        // var blindButton = row.find(".blind-button");
         var successButton = row.find(".success-button");
 
-        // blindButton.text("신고회원").css({
-        //     "background-color": "#eaf4ff",
-        //     color: "#007aff",
-        // });
         successButton.text("영구 정지").css({
             "background-color": "rgb(220 255 226)",
             color: "#587c60",
@@ -1796,16 +1436,6 @@ function changeStatus3() {
 
 
     console.log(policeVoArr)
-    // var communityNumber = document.getElementById("communityNumber").value;
-    // var currentStatus = document.getElementById("currentStatus").value; // 현재 상태 값을 가져옵니다.
-
-    // if (policeNumber == "") {
-    //     alert("게시글 번호를 입력해주세요.");
-    //     return false;
-    // }
-
-    // var newStatus = currentStatus == "1" ? "0" : "1";
-
     $.ajax({
         type: "patch",
         url: "/status/updateBoard",
@@ -2004,8 +1634,7 @@ function changeStatus() {
     console.log(communityNumber)
     console.log('=============================')
     console.log(currentStatus)
-    // var communityNumber = document.getElementById("communityNumber").value;
-    // var currentStatus = document.getElementById("currentStatus").value; // 현재 상태 값을 가져옵니다.
+
 
     if (communityNumber === "") {
         alert("게시글 번호를 입력해주세요.");
@@ -2063,8 +1692,6 @@ function changeStatus() {
     console.log(userNumber)
     console.log('=============================')
     console.log(userStatus)
-    // var communityNumber = document.getElementById("communityNumber").value;
-    // var currentStatus = document.getElementById("currentStatus").value; // 현재 상태 값을 가져옵니다.
 
     if (userNumber === "") {
         alert("게시글 번호를 입력해주세요.");
