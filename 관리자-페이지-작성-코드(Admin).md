@@ -1752,7 +1752,8 @@ function changeStatus() {
 
 </details>
 
-## 🎥gif
+## 🎥gif  ![AbrazoTeddyBearGIF](https://github.com/truelovekis/winwin/assets/126245385/4ef291e4-5ab1-41f4-bbb6-1cefc32046f0)
+
 <details>
 <summary>관리자 전체 흐름</summary>
 
