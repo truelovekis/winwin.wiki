@@ -9,11 +9,14 @@
 - 게시판 상태를 변경할 수 있음(공개, 비공개)
 - 신고를 받은 게시글 및 댓글 상태 변경 가능
 
-💻code
+# 💻code
+
+## controller
+
 <details>
 <summary>AdminController</summary>
 
-```java
+```js
 @Controller
 @RequiredArgsConstructor
 @RequestMapping("/admin/*")
@@ -144,7 +147,7 @@ public class AdminController {
 <details>
 <summary>statusController</summary>
 
-```java
+```js
 @RestController
 @RequiredArgsConstructor
 @RequestMapping("/status/*")
@@ -256,10 +259,12 @@ public class StatusController {
 ```
 </details>
 
+## service
+
 <details>
 <summary>AdminService</summary>
 
-```java
+```js
 @Service
 @RequiredArgsConstructor
 @Transactional
@@ -423,10 +428,13 @@ public class AdminService {
 
 ```
 </details>
+
+## mapper
+
 <details>
 <summary>AdminMapper.xml</summary>
 
-```java
+```js
 <?xml version="1.0" encoding="UTF-8"?>
 <!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
 <mapper namespace="com.example.winwin.mapper.admin.AdminMapper">
@@ -1017,7 +1025,7 @@ public class AdminService {
 <details>
 <summary>adminBoard.js</summary>
 
-```java
+```js
 $(document).ready(function () {
     $("input.check").change(function () {
         var checkboxes = $("input.check:checked");
@@ -1067,7 +1075,7 @@ function handlePublicSecret(checkboxIndexes, selectValue) {
 <details>
 <summary>adminJobBoard.js</summary>
 
-```java
+```js
 import * as admin from './module/adminModule.js';
 
 // mainCategory 불러오기
@@ -1361,7 +1369,7 @@ function handlePublicSecret(checkboxIndexes, selectValue) {
 <details>
 <summary>adminReport.js</summary>
 
-```java
+```js
 $(document).ready(function () {
     $("input.check").change(function () {
         var checkbox = $(this);
@@ -1453,7 +1461,7 @@ $(document).ready(function () {
 <details>
 <summary>adminUser.js</summary>
 
-```java
+```js
 // 프로필 이미지 변경
 let $fileInput = $("#adminImageUpload");
 
@@ -1525,7 +1533,7 @@ $("#identity").on("change", function () {
 <details>
 <summary>careerStatus.js</summary>
 
-```java
+```js
 // 진로정보 상태 변경
 $(document).ready(function() {
     $("#changeStatusBtn").on("click", function() {
@@ -1579,7 +1587,7 @@ function changeStatus() {
 <details>
 <summary>commentReportStatus.js</summary>
 
-```java
+```js
 // 댓글신고 상태 변경
 $(document).ready(function() {
     $("#changeStatusBtn").on("click", function() {
@@ -1760,7 +1768,7 @@ $(document).ready(function () {
 <details>
 <summary>reportStatus.js</summary>
 
-```java
+```js
 // 신고게시글 상태 변경
 $(document).ready(function() {
     $("#changeStatusBtn").on("click", function() {
@@ -1873,7 +1881,7 @@ $(document).ready(function () {
 <details>
 <summary>shareStatus.js</summary>
 
-```java
+```js
 // 나눔 상태 변경
 $(document).ready(function() {
     $("#changeStatusBtn").on("click", function() {
@@ -1972,7 +1980,7 @@ function handlePublicSecret(checkboxIndexes, selectValue) {
 <details>
 <summary>status.js</summary>
 
-```java
+```js
 // 커뮤니티 상태 변경
 $(document).ready(function() {
     $("#changeStatusBtn").on("click", function() {
@@ -2032,7 +2040,7 @@ function changeStatus() {
 <details>
 <summary>userStatus.js</summary>
 
-```java
+```js
 // 신고회원 상태 변경
 $(document).ready(function() {
     $("#changeStatusBtn").on("click", function() {
@@ -2080,5 +2088,39 @@ function changeStatus() {
     });
 }
 ```
+
+</details>
+
+## 📷view
+
+<details>
+
+<summary>회원 관리</summary>
+
+![스크린샷 2023-08-07 145701](https://github.com/truelovekis/NewLightProject/assets/126245385/116f2256-d485-4e60-beb9-e11ebdb71350)
+
+</details>
+
+<details>
+
+<summary>게시판 관리</summary>
+
+![스크린샷 2023-08-07 145710](https://github.com/truelovekis/NewLightProject/assets/126245385/b1acd2b1-2a57-4e8b-b38d-2f97462a0682)
+
+</details>
+
+<details>
+
+<summary>포인트 관리</summary>
+
+![스크린샷 2023-08-07 145719](https://github.com/truelovekis/NewLightProject/assets/126245385/81b9ed44-dd29-40b4-ba45-ed54192a0398)
+
+</details>
+
+<details>
+
+<summary>게시판 신고</summary>
+
+![스크린샷 2023-08-07 145726](https://github.com/truelovekis/NewLightProject/assets/126245385/a9c9e669-493c-4982-984b-d42b5e24bb15)
 
 </details>
