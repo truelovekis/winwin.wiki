@@ -2128,5 +2128,7 @@ function changeStatus() {
 ## 🎥gif
 <details>
 <summary>관리자 전체 흐름</summary>
+
 <img src="https://github.com/truelovekis/NewLightProject/assets/126245385/578f679d-e348-438e-9934-41aabea0e96c" width= 600px/>
+
 </details>
